@@ -1,0 +1,20 @@
+{
+  "name": "final-project-europe-employment-map",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "vite build --logLevel error"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^6.2.0",
+    "jsdom": "^30.1.0",
+    "svelte": "^5.43.0",
+    "svelteplot": "^0.14.2",
+    "vite": "^7.1.7",
+    "vitest": "^5.0.1"
+  }
+}
