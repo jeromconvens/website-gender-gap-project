@@ -277,11 +277,7 @@
 			undeclared work are not included. Because it is a sample, numbers for
 			small regions are less precise.
 		</p>
-		<p class="how">
-			<b>How to read this page.</b> Click any country or region on the map:
-			the ranking at the bottom left of the map shows where it stands. The
-			charts in the other sections have their own country selector.
-		</p>
+
 	</section>
 
 	<!-- Chapter 1: the map, as big as the screen -->
@@ -306,7 +302,8 @@
 		</p>
 		<p>
 			Zoom in: switch the map to NUTS 2 regions. The gap also changes
-			inside a country. The biggest gap in an EU region is in {placeName(
+			inside a country. Some countries show clear divides in the gap like Germany (former east and west Germany) and Italy (north and south). 
+			The biggest gap in an EU region is in {placeName(
 				biggestRegionEu.code,
 			)}: {formatPoints(biggestRegionEu.empGap)}. Only in
 			{womenAheadRegions.length} regions on the map do more women than men
@@ -482,7 +479,16 @@
 		</div>
 		<div class="text-block">
 			<p>
-				Without children, men and women work almost equally often. The gap grows when children arrive, because mothers are employed less often than fathers. <br /><br /><b>Keep in mind:</b> this graph only counts paid work. Informal work, such as housework and caring for children, is not counted as a job, and it is still mostly done by women. A mother who stays at home is therefore shown as &ldquo;no job&rdquo;, even though she does a lot of unpaid work. The real difference in work between men and women is thus larger than this graph shows.
+				Without children, <span class="men">fathers</span> and
+				<span class="women">mothers</span> are almost equally likely to have a
+				job. Once children arrive, however, the gap grows:
+				<span class="women">mothers</span> are less likely to be employed than
+				<span class="men">fathers</span>. But the graph only tells part of the
+				story. It counts paid employment, not unpaid work such as housework
+				and childcare, which is still largely done by women. As a result,
+				mothers who stay at home to care for their children appear as not
+				employed, even though they contribute a great deal of work outside
+				the labour market.
 			</p>
 		</div>
 	</section>
