@@ -9,7 +9,7 @@
 	import { data } from "./data.js"; // countries: men, women, gap per year (lfsi_emp_a)
 	import { dataNuts2 } from "./data_nuts2.js"; // NUTS 2 regions: men, women, gap per year (tgs00007)
 	import { countryShapes, regionShapes, projection } from "./map.js";
-	import { euCode, placeName, formatRate, formatPoints, unemployment } from "./readData.js";
+	import { euCode, placeName, formatRate, formatPoints } from "./readData.js";
 	import MapRanking from "./MapRanking.svelte";
 	import { indicators, thresholdColor, noDataColor } from "./helpers.js";
 
@@ -41,7 +41,7 @@
 	let mapFeatures = $derived(
 		(selectedLevel === "Countries" ? countryShapes : regionShapes).features.map((f) => ({
 			...f,
-			properties: { ...f.properties, ...yearRows.find((d) => d.geo === f.properties.id), ...unemploymentOf(f.properties.id) },
+			properties: { ...f.properties, ...yearRows.find((d) => d.geo === f.properties.id)},
 		})),
 	);
 
@@ -103,8 +103,7 @@
 		{
 			gap: "Employment rate of men minus women, ages 15-64, in percentage points.",
 			women: "Share of women aged 15-64 who have a job, in %.",
-			men: "Share of men aged 15-64 who have a job, in %.",
-			unemp: "Share of the labour force aged 15-74 without a job who are looking for one, in %.",
+			men: "Share of men aged 15-64 who have a job, in %."
 		}[indicator.column] ?? "",
 	);
 
@@ -155,7 +154,7 @@
 	<div class="sidebar">
 		<div class="panel">
 			<p class="kicker">1. Map</p>
-			<h2>Where is the gap between men and women the biggest?</h2>
+			<h2>Where is the gender gap the biggest?</h2>
 			<p class="what">{whatItShows}</p>
 
 			<div class="controls">
@@ -185,8 +184,7 @@
 
 			<p class="hint">Hover for the numbers. <b>Click a country or region</b> to see where it ranks.</p>
 			<p class="explain">
-				Dark orange = men far ahead, purple = women ahead. Switch to the rates of women or men to see where a gap comes
-				from.
+				<b>Gap</b>: Dark orange = men far ahead, purple = women ahead. 
 			</p>
 		</div>
 
@@ -210,18 +208,14 @@
 			{/each}
 			<div class="cell"><span class="swatch" style={"background:" + noDataColor}></span><span class="lab">no data</span></div>
 		</div>
+		<p class="legend-title">{indicator.column === "gap" ? "percentage points" : "% of people aged 15-64 with a job"}</p>
 	</div>
 </div>
 
 {#if tooltip !== null}
 	<div class="tooltip" style="left: {tooltip.x}px; top: {tooltip.y}px;">
 		<!-- NEW: with the unemployment rate in the dropdown, the tooltip shows the unemployment of men and women -->
-		{#if indicator.column === "unemp" && tooltip.unemp !== undefined}
-			<b>{selectedLevel === "Regions" ? placeName(tooltip.id) : tooltip.name}</b>, {year}<br />
-			Unemployment rate: {formatRate(tooltip.unemp)}<br />
-			<span class="men">Men</span>: {formatRate(tooltip.unempMen)} · <span class="women">Women</span>: {formatRate(tooltip.unempWomen)}<br />
-			{#if tooltip.gap !== undefined}<span class="click">Click to see where it ranks.</span>{/if}
-		{:else if indicator.column !== "unemp" && tooltip.gap !== undefined}
+		{#if tooltip.gap !== undefined}
 			<b>{selectedLevel === "Regions" ? placeName(tooltip.id) : tooltip.name}</b>, {year}<br />
 			<span class="men">Men</span>: {formatRate(tooltip.men)} · <span class="women">Women</span>: {formatRate(tooltip.women)}<br />
 			{gapText(tooltip)}<br />
@@ -253,7 +247,7 @@
 	.plot-area.narrow {
 		position: relative;
 	}
-	/* the left column: the panel on top, the ranking card at the bottom. The column itself lets clicks through to the map. */
+	/* the left column: the panel on top, the ranking card under it, both in the vertical middle. The column itself lets clicks through to the map. */
 	.sidebar {
 		position: absolute;
 		top: 24px;
@@ -262,7 +256,9 @@
 		width: min(380px, calc(100% - 48px));
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
+		/* both cards sit together in the vertical middle of the map */
+		justify-content: center;
+		gap: 16px;
 		pointer-events: none;
 	}
 	.panel,
@@ -282,7 +278,6 @@
 	}
 	.rank-card {
 		flex: none;
-		margin-top: auto;
 		padding: 12px 14px 8px;
 	}
 	.kicker {

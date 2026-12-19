@@ -33,16 +33,6 @@ export const indicators = {
 		colors: ["#fcf1e5", "#f8dfc2", "#f1c08c", "#e59c55", "#d17b2b", "#b35806", "#8c4204", "#602c02"],
 		unit: "%",
 	},
-	// NEW: the unemployment rate (une_rt_a and tgs00010, not in the group map data), in blue so it does not look
-	// like the employment colours.
-	"Unemployment rate": {
-		column: "unemp",
-		short: "unemployment rate",
-		legend: "% of the labour force aged 15-74 without a job and looking for one",
-		steps: [3, 5, 7, 10, 15],
-		colors: ["#dbe9f6", "#bad6eb", "#89bedc", "#539ecd", "#2b7bba", "#0b559f"],
-		unit: "%",
-	},
 };
 
 // The scale of the quiz map: the employment rate of everybody (men and women together).

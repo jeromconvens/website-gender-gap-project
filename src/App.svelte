@@ -6,7 +6,6 @@
 	import SectorBalance from "./SectorBalance.svelte";
 	import EmploymentBySex from "./EmploymentBySex.svelte";
 	import MenWomenScatter from "./MenWomenScatter.svelte";
-	import GenderGapRanking from "./GenderGapRanking.svelte";
 	import ChildGap from "./ChildGap.svelte";
 	import {
 		places,
@@ -115,7 +114,7 @@
 	// The unemployment rate of the EU (for the text under the map).
 	const euUnemployment = unemployment[euCode + "|" + lastYear];
 	// The countries where men and women work almost equally often (gap under 2 points), and where the gap is
-	// bigger than 15 points (for the summary of chapter 4).
+	// bigger than 15 points (for the summary).
 	const almostEqual = euLast.filter((d) => Math.abs(d.empGap) < 2).reverse();
 	const veryBig = euLast.filter((d) => d.empGap > 15);
 	// A list of names in a sentence: "Italy, Romania and Greece".
@@ -133,7 +132,6 @@
 	let timeYear = $state(timeFirst);
 	let timePlaying = $state(false);
 	let scatter;
-	let rankCode = $state(euCode);
 	let childCode = $state(euCode);
 	const countryCodes = [
 		euCode,
@@ -150,11 +148,10 @@
 	// ---------- The chapters for the navigation bar ----------
 	const chapters = [
 		{ id: "map", name: "1. Map" },
-		{ id: "ranking", name: "2. Ranking" },
-		{ id: "sectors", name: "3. Sectors" },
-		{ id: "time", name: "4. Over time" },
-		{ id: "why", name: "5. Why?" },
-		{ id: "benefits", name: "6. Benefits" },
+		{ id: "sectors", name: "2. Sectors" },
+		{ id: "time", name: "3. Over time" },
+		{ id: "why", name: "4. Why?" },
+		{ id: "benefits", name: "5. Benefits" },
 		{ id: "end", name: "Conclusions" },
 	];
 
@@ -217,11 +214,7 @@
 	<section id="story" class="text fade" use:reveal>
 		<p class="kicker">Europe at work, {lastYear}</p>
 		<h2>Mind the job gap: why fewer women than men work in Europe</h2>
-		<p class="subtitle">
-			In the EU, {Math.round(eu.empMen)}% of men aged 15-64 have a job,
-			but only {Math.round(eu.empWomen)}% of women. Where is the gap
-			biggest, why is it there, and is it closing?
-		</p>
+
 		<p>
 			Line up 100 men and 100 women aged 15 to 64 in the EU: <span
 				class="men">{formatRate(eu.empMen)} of the men</span
@@ -332,62 +325,9 @@
 		</p>
 	</section>
 
-	<!-- Chapter 2: the rankings -->
-	<section id="ranking" class="wide fade" use:reveal use:chapter={"ranking"}>
-		<p class="kicker">2. Ranking</p>
-		<h2>How does your country or region compare?</h2>
-		<div class="text-block">
-			<p>
-				This chart uses the year of the map slider (now {selectedYear}).
-				It shows what is behind each gap: the
-				<span class="women">women</span> dot and the
-				<span class="men">men</span> dot.
-			</p>
-		</div>
-		<div class="text-block">
-			<p>
-				Look at the dots in the chart below. The <span class="men"
-					>orange dots of the men</span
-				>
-				stay close together: in every country, between {Math.round(
-					allMen[0].empMen,
-				)}% and {Math.round(allMen[allMen.length - 1].empMen)}% of the
-				men have a job (in {lastYear}). The
-				<span class="women">purple dots of the women</span>
-				are much more spread out, from {Math.round(
-					allWomen[0].empWomen,
-				)}% to {Math.round(allWomen[allWomen.length - 1].empWomen)}%.
-				Men in Italy and Croatia work equally often ({Math.round(
-					italy.empMen,
-				)}%), but women in Italy much less ({Math.round(
-					italy.empWomen,
-				)}% against {Math.round(croatia.empWomen)}%). So the differences
-				between countries come mostly from the women.
-			</p>
-		</div>
-		<div class="card">
-			{@render picker(rankCode, (c) => (rankCode = c), countryCodes)}
-			<GenderGapRanking
-				bind:selected={
-					() => (rankCode === euCode ? null : rankCode),
-					(c) => (rankCode = c ?? euCode)
-				}
-				year={selectedYear}
-				{menColor}
-				{womenColor}
-			/>
-		</div>
-		<p class="takeaway">
-			<span>In short</span>
-			Where you live matters: in {nameList(almostEqual)} men and women work
-			almost equally often, but in
-			{nameList(veryBig)} the gap is more than 15 points.
-		</p>
-	</section>
-
-	<!-- Chapter 3: the sectors, under the map. Two charts next to each other, placeholders for the text. -->
+	<!-- Chapter 2: the sectors, under the map. Two charts next to each other, placeholders for the text. -->
 	<section id="sectors" class="wide fade" use:reveal use:chapter={"sectors"}>
-		<p class="kicker">3. Sectors</p>
+		<p class="kicker">2. Sectors</p>
 		<h2>Men and women do not do the same jobs</h2>
 		<div class="text-block">
 			<p>
@@ -410,9 +350,9 @@
 		</div>
 	</section>
 
-	<!-- Chapter 4: over time. Both charts share timeCode, only the EU or a country (no NUTS regions). -->
+	<!-- Chapter 3: over time. Both charts share timeCode, only the EU or a country (no NUTS regions). -->
 	<section id="time" class="wide fade" use:reveal use:chapter={"time"}>
-		<p class="kicker">4. Over time</p>
+		<p class="kicker">3. Over time</p>
 		<h2>The gap is closing, but slowly</h2>
 		<div class="text-block">
 			<p>
@@ -464,13 +404,13 @@
 		</div>
 	</section>
 
-	<!-- Chapter 5: why? (NEW) The gap by age and by number of children. -->
+	<!-- Chapter 4: why? (NEW) The gap by age and by number of children. -->
 	<section id="why" class="wide fade" use:reveal use:chapter={"why"}>
-		<p class="kicker">5. Why?</p>
+		<p class="kicker">4. Why?</p>
 		<h2>The gap grows when children arrive</h2>
 		<div class="text-block">
 			<p>
-				So far we saw where the gap is big and how slowly it is closing. But why do fewer women than men have a job? The number of children people have gives a strong clue.
+				So far we saw where the employment gap is large and that it is slowly closing. But why do fewer women than men have a job? The number of children people have gives a strong clue.
 			</p>
 		</div>
 		{@render picker(childCode, (c) => (childCode = c), childCodes)}
@@ -479,23 +419,23 @@
 		</div>
 		<div class="text-block">
 			<p>
-				Without children, <span class="men">fathers</span> and
-				<span class="women">mothers</span> are almost equally likely to have a
-				job. Once children arrive, however, the gap grows:
-				<span class="women">mothers</span> are less likely to be employed than
-				<span class="men">fathers</span>. But the graph only tells part of the
-				story. It counts paid employment, not unpaid work such as housework
-				and childcare, which is still largely done by women. As a result,
-				mothers who stay at home to care for their children appear as not
-				employed, even though they contribute a great deal of work outside
-				the labour market.
+				Without children, the rate of <span class="men">fathers</span> and 
+				<span class="women">mothers</span> with a job is almost equal.
+				However, once children arrive, the gap grows: <span class="women">mothers</span> 
+				are less likely to be employed than <span class="men">fathers</span>. 
+				But the graph only tells part of the story. It only counts paid employment 
+				and not unpaid work such as housework or childcare, which is still largely 
+				done by <span class="women">women</span>. As a result,
+				<span class="women">mothers</span> who stay at home to care for 
+				their children are seen as not employed, even though they
+				contribute a great deal of work outside the labour market.
 			</p>
 		</div>
 	</section>
 
-	<!-- Chapter 6: what closing the gap brings, and how to do it -->
+	<!-- Chapter 5: what closing the gap brings, and how to do it -->
 	<section id="benefits" class="wide fade" use:reveal use:chapter={"benefits"}>
-		<p class="kicker">6. Benefits</p>
+		<p class="kicker">5. Benefits</p>
 		<h2>Why closing the gap is worth it</h2>
 		<div class="benefit-text">
 			<p>
@@ -559,23 +499,21 @@
 			<ol class="learned">
 			<li>
 				<b>Men still work more often than women:</b>
-				{formatRate(eu.empMen)} against {formatRate(eu.empWomen)} in the
-				EU, a gap of {formatPoints(eu.empGap)}. Only in a few countries
-				and regions is the gap (almost) zero.
+				{formatRate(eu.empMen)} against {formatRate(eu.empWomen)} in the EU, a gap of
+				{formatPoints(eu.empGap)}. Only in a few countries and regions is the gap (almost) zero.
 			</li>
 			<li>
-				<b>Men and women work in different sectors:</b> women in care and
-				education, men in construction and industry.
+				<b>Men and women work in different sectors:</b> women mostly in care and education, men more often in
+				construction and industry.
 			</li>
 			<li>
-				<b>The gap is closing, slowly:</b> from {formatPoints(
-					eu2014.empGap,
-				)} in 2014 to {formatPoints(eu.empGap)} in
-				{lastYear}. At this speed it takes about {yearsToClose} more years.
+				<b>The gap is closing, but slowly:</b> from {formatPoints(eu2014.empGap)} in 2014 to
+				{formatPoints(eu.empGap)} in {lastYear}. At this speed it would take {yearsToClose} more years for the gap to
+				completely close.
 			</li>
 			<li>
-				<b>Closing the gap pays off:</b> closing the employment gap has 
-				significant positive impacts. 
+				<b>Closing the gap pays off:</b> closing the employment gap has significant positive impacts, such as extra jobs
+				and more wealth per capita.
 			</li>
 		</ol>
 			</div>
@@ -741,7 +679,7 @@
 		margin-bottom: 30px;
 		overflow-x: auto;
 	}
-	/* a card that is only as wide as its graph (section 5) */
+	/* a card that is only as wide as its graph (section 4) */
 	.card.fit {
 		width: fit-content;
 		max-width: 100%;

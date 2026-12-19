@@ -20,6 +20,11 @@
 
 	let { code } = $props();
 
+	// Margins of the plot. The longest sector label ("Trade, transport & hotels") needs about 140px,
+	// so the left margin is only a little bigger. The right margin leaves room for the "100" of the axis.
+	const left = 155;
+	const right = 25;
+
 	// A region without sector data shows its country, and if that has none either, the EU.
 	let shownCode = $derived.by(() => {
 		if (sectorBalance(code).length > 0) return code;
@@ -56,14 +61,17 @@
 	     so the old sector order is never used with the new sectors. -->
 	<!-- The title of the axis is above the chart (not inside it), so it never runs into the "50" of the axis.
 	     The padding is the same as the margins of the plot, so the middle of this row is the 50% line. -->
-	<div class="axis-title" style="padding-left: 200px; padding-right: 10px">
+	<div
+		class="axis-title"
+		style="padding-left: {left}px; padding-right: {right}px"
+	>
 		<span class="women">← % women</span><span class="men">% men →</span>
 	</div>
 	{#key order.join()}
 		<Plot
 			height={rows.length * 34 + 50}
-			marginLeft={200}
-			marginRight={10}
+			marginLeft={left}
+			marginRight={right}
 			marginTop={24}
 			x={{
 				domain: [0, 100],
@@ -117,7 +125,6 @@
 			/>
 		</Plot>
 	{/key}
-	<p class="note">The dashed line is 50/50.</p>
 </div>
 
 <style>
@@ -141,10 +148,6 @@
 	}
 	.men {
 		color: #b35806;
-	}
-	.note {
-		font-size: 13px;
-		color: #777;
 	}
 	.axis-title {
 		display: flex;

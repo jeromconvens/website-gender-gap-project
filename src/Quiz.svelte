@@ -182,6 +182,11 @@
 	];
 	const sexColor = { Men: "#b35806", Women: "#542788" };
 
+	// The gap lines: one at the first year and one at the last year, from the women's line up to the men's line.
+	const gapMarks = [firstYear, lastYear].map((year) => {
+		const row = euRows.find((d) => d.year === year);
+		return { year, men: row.empMen, women: row.empWomen, middle: (row.empMen + row.empWomen) / 2, gap: row.empGap };
+	});
 	// The bars of question 5: the 6 biggest sectors of working women in the EU.
 	const sectorBars = euSectorsWomen.slice(0, 6);
 </script>
@@ -322,6 +327,16 @@
 					<div class="draw">
 						<Plot height={chartHeight} width={400} marginLeft={34} marginRight={60} y={{ domain: [55, 80], grid: true, label: "" }} x={{ label: "", tickFormat: (d) => String(d) }}>
 							<Line data={trendRows} x="year" y="value" z="sex" stroke={(d) => sexColor[d.sex]} strokeWidth={2.5} />
+							<RuleX data={gapMarks} x="year" y1="women" y2="men" stroke="#222" strokeWidth={1.5} strokeDasharray="2,3" />
+							<Text
+								data={gapMarks}
+								x="year"
+								y="middle"
+								text={(d) => "Gap " + formatPoints(d.gap)}
+								textAnchor={(d) => (d.year === firstYear ? "start" : "end")}
+								dx={(d) => (d.year === firstYear ? 8 : -8)}
+								fontWeight="bold"
+							/>
 							<Dot data={trendRows.filter((d) => d.year === firstYear || d.year === lastYear)} x="year" y="value" fill={(d) => sexColor[d.sex]} r={3.5} />
 							<Text
 								data={trendRows.filter((d) => d.year === lastYear)}
