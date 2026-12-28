@@ -6,10 +6,7 @@ import empRegions from "./tgs00007_page_jsonstat.json"; // employment rate NUTS 
 import egan2 from "./lfsa_egan2__custom_24718320_jsonstat.json"; // working people per sector, countries
 import en2 from "./lfst_r_lfe2en2__custom_24687071_jsonstat.json"; // working people per sector, NUTS 2 regions
 import { nuts2Regions } from "./NUTS2024_level_2_codes_and_names.js"; // the names of the regions (group file)
-import unempCountries from "./une_rt_a__custom_24686962_jsonstat.json"; // unemployment rate countries, 15-74, by sex
-import unempRegions from "./tgs00010__custom_24686972_jsonstat.json"; // unemployment rate NUTS 2 regions, 15-74, by sex
 import children from "./lfst_hheredch__custom_24849416_jsonstat.json"; // employment rate by number of children, by sex
-import ages from "./lfsa_ergan__custom_24849876_jsonstat.json"; // employment rate by age group of 5 years, by sex
 
 // In JSON-stat all numbers are in one list "value", and the place of a number tells which country, sex
 // and year it belongs to. This function turns the file back into rows like { geo: "BE", sex: "M", time: "2024", value: 61.5 }.
@@ -158,7 +155,7 @@ function sectorShares(code, sexCode) {
 		.sort((a, b) => b.share - a.share);
 }
 export const euSectorsWomen = sectorShares(euCode, "F");
-export const euSectorsMen = sectorShares(euCode, "M");
+
 
 // For the sector chart: in every sector, how many of the workers are women and how many are men (in %).
 // Only sectors where Eurostat publishes both men and women. Sorted from most women to most men.
@@ -193,28 +190,6 @@ export function formatPoints(n) {
 	return Math.abs(n).toLocaleString("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " points";
 }
 
-// ---------- Unemployment (for the map dropdown) ----------
-// The unemployment rate = the share of the labour force aged 15-74 without a job who are looking for one
-// (une_rt_a for the countries, unit "% of the labour force"; tgs00010 for the regions, all education levels).
-// unemployment["BE|2025"] = { total: 5.9, men: 6.3, women: 5.4 }
-function readUnemployment() {
-	const result = {};
-	const rows = [
-		...readJsonStat(unempCountries).filter((d) => d.unit === "PC_ACT"),
-		...readJsonStat(unempRegions).filter((d) => d.isced11 === "TOTAL"),
-	];
-	for (const d of rows) {
-		const key = d.geo + "|" + d.time;
-		if (result[key] === undefined) {
-			result[key] = {};
-		}
-		const sex = d.sex === "M" ? "men" : d.sex === "F" ? "women" : "total";
-		result[key][sex] = d.value;
-	}
-	return result;
-}
-export const unemployment = readUnemployment();
-
 // ---------- Children (chapter 5) ----------
 // The employment rate of men and women aged 25-49 by number of children, in the last year (lfst_hheredch):
 // childRates["BE"] = { "0": { men: 80.0, women: 80.1 }, "1": {...}, "2": {...}, GE3: {...}, LT6: {...} }
@@ -245,43 +220,3 @@ function readChildren() {
 	return result;
 }
 export const childRates = readChildren();
-
-// ---------- Age (chapter 5) ----------
-// The employment rate of men and women per age group of 5 years in the last year (lfsa_ergan, all citizens):
-// ageRates["BE"] = [ { age: "15-19", from: 15, mid: 17, men: 15.2, women: 14.1, gap: 1.1, low: false }, ... ]
-// "mid" is the middle of the age group, so the groups can stand on a normal number axis. low = Eurostat flag u.
-export const ageYear = "2025";
-const ageGroups = ["Y15-19", "Y20-24", "Y25-29", "Y30-34", "Y35-39", "Y40-44", "Y45-49", "Y50-54", "Y55-59", "Y60-64", "Y65-69"];
-function readAges() {
-	const values = {};
-	for (const d of readJsonStat(ages)) {
-		if (d.citizen !== "TOTAL" || d.time !== ageYear || d.sex === "T" || !ageGroups.includes(d.age) || d.value === null) {
-			continue;
-		}
-		const key = d.geo + "|" + d.age;
-		if (values[key] === undefined) {
-			values[key] = { low: false };
-		}
-		values[key][d.sex === "M" ? "men" : "women"] = d.value;
-		if (d.flag && d.flag.includes("u")) {
-			values[key].low = true;
-		}
-	}
-	const result = {};
-	for (const geo of Object.keys(ages.dimension.geo.category.index)) {
-		const rows = [];
-		for (const age of ageGroups) {
-			const v = values[geo + "|" + age];
-			if (v === undefined || v.men === undefined || v.women === undefined) {
-				continue;
-			}
-			const from = Number(age.slice(1, 3));
-			rows.push({ age: age.slice(1), from: from, mid: from + 2, men: v.men, women: v.women, gap: v.men - v.women, low: v.low });
-		}
-		if (rows.length > 0) {
-			result[geo] = rows;
-		}
-	}
-	return result;
-}
-export const ageRates = readAges();

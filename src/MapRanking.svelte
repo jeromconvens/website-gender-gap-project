@@ -44,7 +44,7 @@
 		// a selected region: only the regions of its own country; nothing selected: all areas of this level
 		(selectedCountry ? national : fullRanking).map((d) => ({
 			...d,
-			fill: selected === null ? BLUE : d.code === selected ? GREEN : GREY
+			fill: selected === null ? DEFAULT : d.code === selected ? SELECTED : OTHER
 		}))
 	);
 
@@ -87,10 +87,10 @@
 		[...new Set([e.flags.men, e.flags.women].filter(Boolean))]
 			.map((f) => `${f} = ${flagLabels[f] ?? f}`)
 			.join('; ');
-	// The colours of the original ranking
-	const BLUE = '#2563eb';
-	const GREEN = '#0a6b36';
-	const GREY = '#cbd5e1';
+	// Warm greys that match the page: all bars, the selected bar, the other bars
+	const DEFAULT = '#a49b8b';
+	const SELECTED = '#333333';
+	const OTHER = '#ddd8ce';
 </script>
 
 <div class="map-ranking">

@@ -14,12 +14,12 @@
 		euCountries,
 		findPlace,
 		placeName,
-		placeInSentence,
+		
 		countryName,
-		sectorBalance,
+		
 		formatRate,
 		formatPoints,
-		unemployment,
+		
 		childRates,
 	} from "./readData.js";
 	import { reveal, menColor, womenColor } from "./helpers.js";
@@ -34,15 +34,6 @@
 	let pageHeight = $state(1);
 	let innerHeight = $state(800);
 	let activeChapter = $state("");
-
-	// The charts of my groupmates use null for "nothing selected", the page uses the EU for that.
-	// These two functions translate between them (a function binding, https://svelte.dev/docs/svelte/bind).
-	function getSelected() {
-		return selectedCode === euCode ? null : selectedCode;
-	}
-	function setSelected(code) {
-		selectedCode = code ?? euCode;
-	}
 
 	function select(code) {
 		selectedCode = code;
@@ -95,35 +86,9 @@
 	const menHigh = byMen[byMen.length - 1];
 	const womenLow = byWomen[0];
 	const womenHigh = byWomen[byWomen.length - 1];
-	const euSectors = sectorBalance(euCode);
-	const mostFemale = euSectors[0];
-	const mostMale = euSectors[euSectors.length - 1];
 	const gapPerYear = (eu2014.empGap - eu.empGap) / (lastYear - 2014);
 	const yearsToClose = Math.round(eu.empGap / gapPerYear);
-	// How many EU countries closed the gap a bit since 2014.
-	const smallerThan2014 = euLast.filter((d) => {
-		const old = findPlace(d.code, 2014);
-		return old && old.empGap !== undefined && d.empGap < old.empGap;
-	}).length;
 
-	// The sentence above the dumbbell chart: men are close together, women are spread out (all countries).
-	const allMen = [...lastCountries].sort((a, b) => a.empMen - b.empMen);
-	const allWomen = [...lastCountries].sort((a, b) => a.empWomen - b.empWomen);
-	const italy = findPlace("IT", lastYear);
-	const croatia = findPlace("HR", lastYear);
-	// The unemployment rate of the EU (for the text under the map).
-	const euUnemployment = unemployment[euCode + "|" + lastYear];
-	// The countries where men and women work almost equally often (gap under 2 points), and where the gap is
-	// bigger than 15 points (for the summary).
-	const almostEqual = euLast.filter((d) => Math.abs(d.empGap) < 2).reverse();
-	const veryBig = euLast.filter((d) => d.empGap > 15);
-	// A list of names in a sentence: "Italy, Romania and Greece".
-	function nameList(rows) {
-		const names = rows.map((d) => placeName(d.code));
-		return names.length > 1
-			? names.slice(0, -1).join(", ") + " and " + names[names.length - 1]
-			: names.join("");
-	}
 	// Each section below the map has its own country, all start at the EU.
 	let sectorCode = $state(euCode);
 	let timeCode = $state(euCode);
@@ -141,9 +106,6 @@
 			.sort((a, b) => countryName(a).localeCompare(countryName(b))),
 	];
 	const childCodes = countryCodes.filter((c) => childRates[c]);
-
-	// The selected area in words, for the bar at the top.
-	let selectedPlace = $derived(findPlace(selectedCode, lastYear));
 
 	// ---------- The chapters for the navigation bar ----------
 	const chapters = [
@@ -295,11 +257,12 @@
 		</p>
 		<p>
 			Zoom in: switch the map to NUTS 2 regions. The gap also changes
-			inside a country. Some countries show clear divides in the gap like Germany (former east and west Germany) and Italy (north and south). 
+			inside a country. Some countries show clear divides, such as Germany (between the former East and West) and Italy (between north and south). 
 			The biggest gap in an EU region is in {placeName(
 				biggestRegionEu.code,
 			)}: {formatPoints(biggestRegionEu.empGap)}. Only in
-			{womenAheadRegions.length} regions on the map do more women than men
+			{womenAheadRegions.length}
+			{womenAheadRegions.length === 1 ? "region on the map does" : "regions on the map do"} more women than men
 			have a job: {womenAheadNames}.
 		</p>
 		<p>
@@ -314,8 +277,7 @@
 			{formatRate(womenLow.empWomen)} ({placeName(womenLow.code)}) to {formatRate(
 				womenHigh.empWomen,
 			)}
-			({placeName(womenHigh.code)}). Women differ much more, so a big gap
-			mostly means: fewer women at work.
+			({placeName(womenHigh.code)}). The rate for women varies much more, so a big gap mostly means that fewer women are at work.
 		</p>
 
 		<p class="takeaway">
@@ -356,7 +318,7 @@
 		<h2>The gap is closing, but slowly</h2>
 		<div class="text-block">
 			<p>
-				Between 2014 and 2025 the employment rate of men and women has gone up. Use the selector to follow the EU or any country, and compare it with all other countries on the right.
+				Between 2014 and 2025, the employment rates of both men and women went up. Use the selector to follow the EU or any country, and compare it with all other countries on the right.
 			</p>
 		</div>
 		{@render picker(timeCode, (c) => (timeCode = c), countryCodes)}
@@ -419,14 +381,14 @@
 		</div>
 		<div class="text-block">
 			<p>
-				Without children, the rate of <span class="men">fathers</span> and 
-				<span class="women">mothers</span> with a job is almost equal.
-				However, once children arrive, the gap grows: <span class="women">mothers</span> 
-				are less likely to be employed than <span class="men">fathers</span>. 
-				But the graph only tells part of the story. It only counts paid employment 
+				Without children, the shares of <span class="men">men</span> and 
+				<span class="women">women</span> with a job are almost equal.
+				However, once children arrive, the gap grows: <span class="women">women</span> 
+				are less likely to be employed than <span class="men">men</span>. 
+				But the graph only tells part of the story. It counts only paid employment 
 				and not unpaid work such as housework or childcare, which is still largely 
 				done by <span class="women">women</span>. As a result,
-				<span class="women">mothers</span> who stay at home to care for 
+				<span class="women">women</span> who stay at home to care for 
 				their children are seen as not employed, even though they
 				contribute a great deal of work outside the labour market.
 			</p>
@@ -452,7 +414,7 @@
 			</div>
 			<div class="stat">
 				<span class="stat-num">+6.1 to 9.6%</span>
-				<span class="stat-label">GDP per person</span>
+				<span class="stat-label">higher GDP per person</span>
 			</div>
 		</div>
 		<div class="benefit-text">
@@ -503,8 +465,8 @@
 				{formatPoints(eu.empGap)}. Only in a few countries and regions is the gap (almost) zero.
 			</li>
 			<li>
-				<b>Men and women work in different sectors:</b> women mostly in care and education, men more often in
-				construction and industry.
+				<b>Men and women work in different sectors:</b> women more often in care and
+				education, men more often in construction and industry.
 			</li>
 			<li>
 				<b>The gap is closing, but slowly:</b> from {formatPoints(eu2014.empGap)} in 2014 to
@@ -512,8 +474,8 @@
 				completely close.
 			</li>
 			<li>
-				<b>Closing the gap pays off:</b> closing the employment gap has significant positive impacts, such as extra jobs
-				and more wealth per capita.
+				<b>Closing the gap pays off:</b> it could bring significant benefits, such as extra jobs
+				and a higher GDP per person.
 			</li>
 		</ol>
 			</div>
@@ -546,11 +508,7 @@
 			Kingdom, which is no longer in the survey). Video: European Institute for Gender Equality
 			(EIGE), on YouTube.
 		</p>
-		<p>
-			<sup>1</sup> Maceira, H. M. (2017). Economic benefits of gender equality
-			in the EU. <i>Intereconomics, 52</i>(3), 178&ndash;183.
-			https://doi.org/10.1007/s10272-017-0669-4
-		</p>
+
 		<p>
 			<b>Notes:</b> the employment rate is the share of people aged 15-64 with
 			a job. The gap = the employment rate of men minus women, in percentage
@@ -752,20 +710,6 @@
 		margin-left: auto;
 		margin-right: auto;
 	}
-	/* grey dashed boxes: text still to be written */
-	.placeholder {
-		margin: 0 auto 24px auto;
-		padding: 2px 18px;
-		border: 2px dashed #cfc8b8;
-		border-radius: 10px;
-	}
-	.placeholder p {
-		color: #8a8273;
-		font-style: italic;
-	}
-	.pair + .placeholder {
-		margin: 24px auto 0 auto;
-	}
 	.video {
 		position: relative;
 		width: 100%;
@@ -819,12 +763,6 @@
 	section:not(#story) .men,
 	section:not(#story) .women {
 		font-weight: normal;
-	}
-	.subtitle {
-		font-size: 21px;
-		line-height: 1.5;
-		color: #555;
-		margin-top: -6px;
 	}
 	/* The summary at the end of every chapter: a white box with a small grey label (no bold text). */
 	.takeaway {

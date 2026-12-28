@@ -72,19 +72,6 @@
 	const dropYear = 2020;
 	const rowOf = (code, y) => rows.find((d) => d.code === code && d.year === y);
 	const countryCodes = codes.filter((c) => c !== euCode && rowOf(c, dropYear - 1) && rowOf(c, dropYear));
-	const droppedBoth = countryCodes.filter((c) => {
-		const a = rowOf(c, dropYear - 1);
-		const b = rowOf(c, dropYear);
-		return b.empMen < a.empMen && b.empWomen < a.empWomen;
-	}).length;
-	// The countries where men and women were back at (or above) their 2019 level two years later.
-	const backIn2022 = countryCodes.filter((c) => {
-		const a = rowOf(c, dropYear - 1);
-		const b = rowOf(c, dropYear + 2);
-		return b && b.empMen >= a.empMen && b.empWomen >= a.empWomen;
-	}).length;
-	const euBefore = rowOf(euCode, dropYear - 1);
-	const euDrop = rowOf(euCode, dropYear);
 	let showDrop = $derived(time.current > dropYear - 0.7 && time.current < dropYear + 0.7);
 	// Two points per country (2019 and now), one after the other, so the Line mark draws one short line per country.
 	let dropLines = $derived(
@@ -177,12 +164,7 @@
 	{#if showDrop}
 		<div class="drop-box">
 			<b>{dropYear}: COVID-19</b><br />
-			Most dots jump down and to the left: in {droppedBoth} of {countryCodes.length} countries fewer men <i>and</i>
-			fewer women had a job than in {dropYear - 1}.<br />
-			EU: men {formatRate(euBefore.empMen)} → {formatRate(euDrop.empMen)}, women {formatRate(euBefore.empWomen)} →
-			{formatRate(euDrop.empWomen)}.<br />
-			<span class="grey">Grey lines = where each country was in {dropYear - 1}.</span> By {dropYear + 2},
-			{backIn2022} countries were back.
+			Most dots jump down and to the left
 		</div>
 	{/if}
 	<Plot
@@ -253,14 +235,11 @@
 		position: relative;
 	}
 	/* the box about 2020: top left, where there are no dots (women there would work more than men) */
-	.drop-box .grey {
-		color: #666;
-	}
 	.drop-box {
 		position: absolute;
-		bottom: 58px;
+		bottom: 150px;
 		right: 92px;
-		width: 250px;
+		
 		z-index: 2;
 		padding: 8px 10px;
 		font-size: 12.5px;
